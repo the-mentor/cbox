@@ -105,8 +105,7 @@ registry-login *args:
 # cache is bypassed) reaches whichever image is being built. `build`/`build-image` build only
 # `custom/`, on the published claude agent image, so `just build --no-cache` rebuilds only that layer from
 # scratch; `just build-local --no-cache` rebuilds the claude agent image (images/) too. Any
-# other flag both `docker build` and `docker buildx bake` accept works the same way
-# (e.g. `--pull`, `--progress=plain`).
+# other `docker build` flag works the same way (e.g. `--pull`, `--progress=plain`).
 # Usage: just build-base [docker-build-args...]
 build-base *args:
     docker build {{args}} -t {{base_tag}} base/
@@ -149,10 +148,10 @@ build *args: (build-image args)
 # Build the claude agent image (images/) locally as cbox-agent-claude:dev and custom/ on
 # top of it, for changing images/ itself: a change there has nothing to test against
 # until it is built. Ignores any CBOX_BASE_IMAGE already set in the environment. The
-# arguments go to both `docker buildx bake` and `docker build`, so use flags both accept.
+# arguments go to both `docker buildx build` and `docker build`.
 # Usage: just build-local [docker-build-args...]
 build-local *args:
-    docker buildx bake -f images/docker-bake.hcl {{args}} agent-claude
+    docker buildx build --load -t cbox-agent-claude:dev --target claude -f images/Dockerfile {{args}} images/
     CBOX_BASE_IMAGE=cbox-agent-claude:dev just build-image {{args}}
 
 # Build the agent images (images/) and push them to the local registry as

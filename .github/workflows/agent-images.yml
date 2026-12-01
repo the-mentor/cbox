@@ -87,9 +87,9 @@ jobs:
             exit 1
           fi
           {
-            echo "tags<<EOF"
+            echo "tags<<END:tags"
             printf '%s' "$tags"
-            echo "EOF"
+            echo "END:tags"
             echo "push=$push"
             echo "no-cache=$no_cache"
             echo "ref=$ref"

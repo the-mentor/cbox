@@ -26,7 +26,7 @@ run() {
     shift
     envs=$(printf '%s' "$envs" | sed "s|@DIR@|$dir|g")  # @DIR@ is this case's stub directory
     # shellcheck disable=SC2086 # $envs is a list of NAME=value words
-    out=$(env -i PATH="$dir:/usr/bin:/bin" $envs sh "$launcher" "$@" 2>&1)
+    out=$(env -i PATH="$dir" $envs /bin/sh "$launcher" "$@" 2>&1)
     rc=$?
     rm -rf "$dir"
     echo "$rc|$out"
