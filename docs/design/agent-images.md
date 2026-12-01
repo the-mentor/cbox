@@ -73,7 +73,7 @@ with the default driver and with `docker-container` builders alike.
 | `custom/settings.json`: `env.DISABLE_AUTOUPDATER` | `claude` defaults (`images/claude/settings.json`) | The image pins the version, and a self-update in an ephemeral box is lost on the next boot anyway. |
 | `custom/settings.json`: `statusLine` (oh-my-posh + `mojada-claude.omp.json`) | `claude` defaults (`images/claude/`, theme file copied) | A default status line. A customize image overrides it (see below). |
 | `custom/settings.json`: `attribution` (empty) | `claude` defaults | A default, overridable in a customize image. |
-| `custom/settings.json`: `permissions.defaultMode: auto` | removed | Dropped from `custom/` in this PR. Nothing else in the repo sets a permission mode. |
+| `custom/settings.json`: `permissions.defaultMode: auto` | `claude` defaults | A default, overridable in a customize image. |
 | `custom/settings.json`: `hooks` → `cbox-hook`, `custom/cbox-hook.sh` | `claude` defaults (`images/claude/`; `custom/` no longer has its own copy) | cbox's iTerm2 forwarding on the host. It does nothing outside iTerm2, and `CLAUDE_ITERM2_INTEGRATION=0` turns it off. Hooks merge across scopes, so a customize image can add hooks but not remove these. |
 | `custom/mojada-claude.omp.json` | `claude` defaults (installed as `~/mojada-claude.omp.json`; `custom/` no longer has its own copy) | Goes with `statusLine`. |
 | `custom/`: `awscli`, plugin marketplaces/plugins, private plugins | customize | Per person, per repo. |
@@ -210,8 +210,8 @@ runners, the merge step that refuses a tag missing an architecture).
 - **Node and oh-my-posh stay in `base`.** Decided. All three agents install with npm, and
   oh-my-posh is a small shell tool. Revisit if a non-npm agent shows up or the Claude status
   line stays the only user.
-- **`permissions.defaultMode: auto` is removed** from `custom/settings.json`. The default
-  permission mode applies.
+- **`permissions.defaultMode: auto` is kept**, moved from `custom/settings.json` into the
+  `claude` defaults. A customize image can override it.
 - **The `cc` link stays in `claude`.** Decided: same as `base/`. It still shadows the C
   compiler, which matters for a future Rust variant (see `base-rust/`'s `CC=gcc`); dropping it
   remains the cleaner option if that bites.
