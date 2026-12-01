@@ -26,6 +26,10 @@ without trusting a shared image.
 
 ### `cbox-base-rust`
 
+> Superseded by `cbox-agent-claude-rust` (the `claude-rust` stage of `images/Dockerfile`, see
+> `docs/design/agent-images.md`), which keeps the Claude defaults that `custom/` no longer
+> supplies. This image is still published and goes away with `base/`.
+
 `ghcr.io/the-mentor/cbox-base-rust` (public) is `base-rust/`: `cbox-base` plus apt's `rustup`
 with the toolchain pinned to `ci.yml`'s `RUST_VERSION` (Renovate bumps both in one PR, via matching `# renovate:` comments), `rustfmt`, `clippy`,
 `protobuf-compiler` and `build-essential`, so cbox can be built and tested inside a box. `base/`'s
@@ -34,7 +38,7 @@ image sets `CC=gcc` and the `CARGO_TARGET_*_LINKER=gcc` variables rather than re
 shorthand. It gets every tag `cbox-base` gets, always built on the `cbox-base`
 from the same run (on `:latest` when that run pushed nothing, e.g. fork PRs). `cbox-base`'s tags
 move first, though, so if the `rust` job fails the two drift until it's re-run. Use it by building `custom/` on it:
-`CBOX_BASE_IMAGE=ghcr.io/the-mentor/cbox-base-rust:latest just build`.
+`CBOX_BASE_IMAGE=ghcr.io/the-mentor/cbox-base-rust:latest just build` (the box then has none of the Claude defaults; prefer `cbox-agent-claude-rust`).
 
 ## Tags
 

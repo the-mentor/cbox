@@ -1,6 +1,6 @@
 name: agent-images
 
-# Builds images/ (an agent-free base plus one image per coding agent) as
+# Builds images/ (an agent-free base, one image per coding agent, and claude-rust) as
 # multi-arch images via image.yml, and smoke-tests them. ci.yml calls it for
 # PRs, release.yml after a release; the weekly schedule refreshes :latest
 # between releases, because the base installs the newest gh, oh-my-posh and
@@ -129,6 +129,23 @@ jobs:
       base-image: ${{ needs.base.outputs.image }}
       key: agent-claude
       image: ghcr.io/the-mentor/cbox-agent-claude
+      tags: ${{ needs.prep.outputs.tags }}
+      push: ${{ needs.prep.outputs.push == 'true' }}
+      no-cache: ${{ needs.prep.outputs.no-cache == 'true' }}
+      ref: ${{ needs.prep.outputs.ref }}
+
+  # Layered on the claude image this run just pushed (CLAUDE_IMAGE); when nothing was
+  # pushed (fork/Dependabot PRs) the Dockerfile builds the claude stage itself.
+  claude-rust:
+    needs: [prep, smoke, claude]
+    uses: ./.github/workflows/image.yml
+    with:
+      context: images
+      target: claude-rust
+      base-image: ${{ needs.claude.outputs.image }}
+      base-arg: CLAUDE_IMAGE
+      key: agent-claude-rust
+      image: ghcr.io/the-mentor/cbox-agent-claude-rust
       tags: ${{ needs.prep.outputs.tags }}
       push: ${{ needs.prep.outputs.push == 'true' }}
       no-cache: ${{ needs.prep.outputs.no-cache == 'true' }}

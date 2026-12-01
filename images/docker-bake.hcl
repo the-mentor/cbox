@@ -9,7 +9,7 @@ group "default" {
 }
 
 group "agents" {
-  targets = ["agent-claude", "agent-codex", "agent-opencode"]
+  targets = ["agent-claude", "agent-claude-rust", "agent-codex", "agent-opencode"]
 }
 
 target "base" {
@@ -23,7 +23,7 @@ target "base" {
 target "agent" {
   name = "agent-${a}"
   matrix = {
-    a = ["claude", "codex", "opencode"]
+    a = ["claude", "claude-rust", "codex", "opencode"]
   }
   context    = "images"
   dockerfile = "Dockerfile"

@@ -359,10 +359,13 @@ proxy swaps the box's `GH_TOKEN` placeholder for the real value only on GitHub-b
   `cbox-agent-opencode`. The older `cbox-base` (`base/`) is still published and is what
   `base-rust/` builds on. Nothing is baked into `/workspace`, so mounting a host directory
   there clobbers no config. See `docs/design/agent-images.md` and `docs/design/images.md`.
-- **Rust variant.** `base-rust/` builds `cbox-base-rust`: `cbox-base` plus Rust (pinned to
-  ci.yml's version, with `rustfmt`/`clippy`), `protoc` and a C toolchain, which is everything
-  needed to develop cbox itself in a box. Published alongside `cbox-base` with the same tags; use it with
-  `CBOX_BASE_IMAGE=ghcr.io/the-mentor/cbox-base-rust:latest just build`.
+- **Rust variant.** The `claude-rust` stage of `images/Dockerfile` builds `cbox-agent-claude-rust`:
+  `cbox-agent-claude` plus Rust (pinned to ci.yml's version, with `rustfmt`/`clippy`), `protoc` and a
+  C toolchain, which is everything needed to develop cbox itself in a box, with the Claude defaults
+  kept. Published alongside `cbox-agent-claude` with the same tags; use it with
+  `CBOX_BASE_IMAGE=ghcr.io/the-mentor/cbox-agent-claude-rust:latest just build`. The older
+  `base-rust/` (`cbox-base-rust`) is still published but has none of those defaults, and goes away
+  with `base/`.
 - **The `justfile` is the front door.** Docker-side recipes (images, the local registry, the
   gateway) run directly, and `up`/`exec`/`down`/`list` forward to `cbox`, a small Rust binary
   in `cbox/` that embeds BoxLite as a library.
@@ -525,8 +528,8 @@ See `docs/design/agentgateway.md` for the full credential and port model.
 - `cargo test` from `cbox/` runs the Rust test suite; `just ci-local` runs CI's Linux build
   job locally (needs Docker). Image-side changes are verified by building and booting:
   `just up-dev`.
-- Develop cbox inside a box with the Rust base (`-f` so an existing box picks up the new image):
-  `CBOX_BASE_IMAGE=ghcr.io/the-mentor/cbox-base-rust:latest just up-dev -f`. Mount the source
+- Develop cbox inside a box with the Rust image (`-f` so an existing box picks up the new image):
+  `CBOX_BASE_IMAGE=ghcr.io/the-mentor/cbox-agent-claude-rust:latest just up-dev -f`. Mount the source
   with `-v` from a checkout that has no `.env`, since `-c` here would put your secrets in the box.
 - Prefix commit messages and PR titles with a [Conventional Commits](https://www.conventionalcommits.org/)
   type (`feat:`, `fix:`, `docs:`, ...). Releases are cut by release-please.

@@ -3,7 +3,7 @@
 Status: **draft, not accepted.** The files are in `images/`. CI builds, smoke-tests and
 publishes them (see "CI and publishing"). Already switched over in the same PR: `custom/`,
 `just build` and `just build-local` build on `cbox-agent-claude`. `cbox up` / `cbox exec` run
-the image's `sandbox-agent` by default (#173), or `claude` in an image without it. Still on the old layers: `base/` and `base-rust/` (built by
+the image's `sandbox-agent` by default (#173), or `claude` in an image without it. Still on the old layers: `base/` and `base-rust/` (superseded by `claude-rust`, built by
 `just build-base` and `base-image.yml`), and the default box image, which stays `cbox-custom`.
 `docs/design/images.md`, `docs/design/general.md` and `AGENTS.md` are updated where they name
 the default base, but still describe `cbox-base` as the Claude-bundled base.
@@ -35,26 +35,25 @@ base            OS, shell, git, runtimes, the non-root user, common tooling. NO 
 
 ## Non-goals (in this PR)
 
-- Removing `base/` or porting `base-rust/` onto the new base (see the migration plan).
+- Removing `base/` and `base-rust/` (see the migration plan).
 - Changing the default box image: `cbox up` still boots `cbox-custom`, now built on
   `cbox-agent-claude`.
 - A customize image in the repo. The README shows only a minimal example.
-- A Rust variant (`base-rust/` today).
 - Routing Codex or opencode model traffic through the gateway (it only has Anthropic routes).
 
 ## Layout
 
-`images/Dockerfile` has four stages: `base`, `claude`, `codex` and `opencode`. The global
+`images/Dockerfile` has five stages: `base`, `claude`, `claude-rust`, `codex` and `opencode`. The global
 `ARG NODE_IMAGE` (default `node:26-trixie-slim`, the same image `base/` uses) picks the OS image
 the `base` stage starts from, and `ARG BASE_IMAGE` (default `base`, the stage) is what the agent
-stages build on; CI sets it to the `cbox-agent-base` it just pushed. A customize image is its own Dockerfile with its own
+stages build on; CI sets it to the `cbox-agent-base` it just pushed. `claude-rust` builds `FROM ${CLAUDE_IMAGE}` (default: the `claude` stage), which CI sets to the `cbox-agent-claude` it just pushed, so it is exactly that image plus Rust. A customize image is its own Dockerfile with its own
 `ARG BASE_IMAGE=cbox-agent-<agent>:dev` / `FROM ${BASE_IMAGE}`, the same pattern
 `custom/Dockerfile` uses (its default is `ghcr.io/the-mentor/cbox-agent-claude:latest`). Nothing is pinned by digest yet. A comment marks where the tag or
 digest goes.
 
 `images/docker-bake.hcl` builds `base` (`cbox-agent-base:dev`) and a matrix target,
 `agent-${a}` for `a` in `claude`, `codex`, `opencode`, each with `target = a` and tag
-`cbox-agent-${a}:dev`. The groups are `agents` (the three agents) and `default` (base plus
+`cbox-agent-${a}:dev`. The groups are `agents` (claude, claude-rust, codex, opencode) and `default` (base plus
 agents). Each target sets `output = type=docker`, so the images load into the local docker with no push,
 with the default driver and with `docker-container` builders alike.
 
@@ -164,7 +163,7 @@ runners, the merge step that refuses a tag missing an architecture).
   minute). When nothing is pushed (fork and Dependabot PRs) the agents build the `base` stage
   themselves.
 - **Smoke test.** A `smoke` job runs `images/test-sandbox-agent.sh` (the launcher against stub
-  agents, no docker), builds the four images into the runner's docker (so it also runs for
+  agents, no docker), builds the five images into the runner's docker (so it also runs for
   fork PRs, which push nothing) and runs `images/smoke-test.sh`. It runs on a native amd64 and
   a native arm64 runner, and the jobs that publish wait for it, so a broken image never gets a
   tag.
@@ -174,7 +173,7 @@ runners, the merge step that refuses a tag missing an architecture).
   with `<release tag>` and `latest`, built from the released commit with the cache skipped.
   A weekly schedule (Monday 06:47 UTC) and `workflow_dispatch` refresh `latest` and a dated tag.
 - **One-time setup.** GHCR creates each new package private on its first push. After the first
-  run, make the four packages public in their package settings, as for `cbox-base`.
+  run, make the five packages public in their package settings (a new `cbox-agent-claude-rust` package starts private), as for `cbox-base`.
 - **Rollout.** `just build`, `custom/Dockerfile` and the CI `custom-image` job now default to
   `cbox-agent-claude:latest`, which does not exist until the agent images are published. After
   this merges, run `agent-images.yml` once from the Actions tab (`workflow_dispatch`) to publish
@@ -213,7 +212,7 @@ runners, the merge step that refuses a tag missing an architecture).
 - **`permissions.defaultMode: auto` is kept**, moved from `custom/settings.json` into the
   `claude` defaults. A customize image can override it.
 - **The `cc` link stays in `claude`.** Decided: same as `base/`. It still shadows the C
-  compiler, which matters for a future Rust variant (see `base-rust/`'s `CC=gcc`); dropping it
+  compiler, which the `claude-rust` stage works around with `CC=gcc`; dropping it
   remains the cleaner option if that bites.
 
 - **Agent config lives in the sandbox user's home.** Decided: each agent's defaults are plain
@@ -252,7 +251,9 @@ runners, the merge step that refuses a tag missing an architecture).
      `custom/` is only awscli and plugins on top of the image. On the old `cbox-base`
      (`CBOX_BASE_IMAGE=ghcr.io/the-mentor/cbox-base:latest`) it has none of the defaults.
      `just build-local` now builds the claude image locally.
-  4. Port `base-rust/` onto `base`. *Open.*
+  4. Port `base-rust/` onto the new layers. *Done in this PR:* the `claude-rust` stage adds the
+     same Rust toolchain on top of `cbox-agent-claude` and is published as
+     `cbox-agent-claude-rust`. `base-rust/` stays until step 5.
   5. Remove `base/`, and update `docs/design/images.md` and `docs/design/general.md` to
      describe the new layers instead of `cbox-base`. *Open.*
 - **File duplication.** `images/base/bashrc.d/boxlite.sh`, and `images/claude/claude-wrapper.sh`
@@ -265,9 +266,9 @@ runners, the merge step that refuses a tag missing an architecture).
 Checked on amd64 with Docker Desktop (default builder), from the repo root:
 
 - `docker buildx bake -f images/docker-bake.hcl --print` resolves `context = "images"` and
-  prints all four targets and both groups.
+  prints all five targets and both groups.
 - `docker buildx build --check` passes for `base`, `claude`, `codex` and `opencode`.
-- All four images build (`bake base`, then `bake agents`).
+- All five images build (`bake base`, then `bake agents`).
 - `base`: user `sandbox-user`, `/workspace`, and `jq`, `yq` (apt, 3.4.3), `gh`, `uv`,
   `pre-commit` and `oh-my-posh` run. There is no agent in it.
 - The agent CLIs run at the pinned versions, so `npm install -g @opencode/cli` works as root

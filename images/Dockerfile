@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Built and published by CI (.github/workflows/agent-images.yml). One file, one stage
-# per image; pick with --target (base, claude, codex, opencode) or build them all
+# per image; pick with --target (base, claude, claude-rust, codex, opencode) or build them all
 # with docker-bake.hcl. custom/ builds on the claude stage. See
 # docs/design/agent-images.md.
 
@@ -11,6 +11,9 @@ ARG NODE_IMAGE=node:26-trixie-slim
 # cbox-agent-base it just published, so all four images share one base. A customize
 # image is a separate Dockerfile with its own `ARG BASE_IMAGE=cbox-agent-claude:dev`.
 ARG BASE_IMAGE=base
+# What claude-rust builds on: the `claude` stage by default. CI sets it to the cbox-agent-claude it
+# just published. (A FROM can only use an ARG declared before the first FROM.)
+ARG CLAUDE_IMAGE=claude
 
 # ---------------------------------------------------------------------------
 # base: OS, shell, git, runtimes, the non-root user, common tooling. NO agent.
@@ -119,6 +122,36 @@ COPY --chown=sandbox-user:sandbox-user claude/claude.json /home/sandbox-user/.cl
 COPY --chown=sandbox-user:sandbox-user claude/settings.json /home/sandbox-user/.claude/settings.json
 # The status line in settings.json runs oh-my-posh (in base) with this theme.
 COPY --chown=sandbox-user:sandbox-user claude/mojada-claude.omp.json /home/sandbox-user/mojada-claude.omp.json
+
+# ---------------------------------------------------------------------------
+# claude-rust: claude + what building cbox itself needs, a Rust toolchain and protoc
+# (boxlite's build.rs requires protoc >= 3.12). Replaces base-rust/; build custom/ on it
+# with CBOX_BASE_IMAGE=ghcr.io/the-mentor/cbox-agent-claude-rust:latest just build.
+# CI builds it FROM the claude image it just pushed (CLAUDE_IMAGE), so it is exactly
+# cbox-agent-claude plus Rust.
+# ---------------------------------------------------------------------------
+FROM ${CLAUDE_IMAGE} AS claude-rust
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential pkg-config protobuf-compiler rustup \
+    && rm -rf /var/lib/apt/lists/*
+
+# The claude stage links /usr/local/bin/cc to Claude Code as a shorthand, shadowing the C
+# compiler rustc links through and the cc crate compiles with; use gcc by name.
+ENV CC=gcc \
+    CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=gcc
+
+# Installed as sandbox-user into its own ~/.rustup and ~/.cargo (rustup's defaults), so
+# cargo and rustup never need sudo. apt's rustup puts the cargo/rustc proxies in /usr/bin;
+# ~/.cargo/bin is for `cargo install`. Same pinned version as ci.yml's RUST_VERSION and
+# base-rust/Dockerfile's (same depName, so Renovate bumps all in one PR).
+USER sandbox-user
+ENV PATH=/home/sandbox-user/.cargo/bin:$PATH
+# renovate: datasource=github-releases depName=rust-lang/rust
+ARG RUST_VERSION=1.100.1
+RUN rustup toolchain install "$RUST_VERSION" --profile minimal -c rustfmt -c clippy \
+    && rustup default "$RUST_VERSION"
 
 # ---------------------------------------------------------------------------
 # codex: base + OpenAI Codex CLI + user-scope config (update check off, /workspace trusted).

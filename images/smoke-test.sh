@@ -22,7 +22,8 @@ claude_pin=$(pin CLAUDE_CODE_VERSION)
 codex_pin=$(pin CODEX_VERSION)
 opencode_pin=$(pin OPENCODE_VERSION)
 omp_pin=$(pin OH_MY_POSH_VERSION)
-for v in "$claude_pin" "$codex_pin" "$opencode_pin" "$omp_pin"; do
+rust_pin=$(pin RUST_VERSION)
+for v in "$claude_pin" "$codex_pin" "$opencode_pin" "$omp_pin" "$rust_pin"; do
     [ -n "$v" ] || { echo "smoke-test: a version ARG is missing from $here/Dockerfile" >&2; exit 2; }
 done
 
@@ -53,6 +54,10 @@ check "claude: wrapper approves ANTHROPIC_API_KEY" claude 'ANTHROPIC_API_KEY=abc
 check "claude: gateway MCP entry and theme file" claude 'jq -e ".mcpServers.agentgateway.url" ~/.claude.json >/dev/null && [ -f ~/mojada-claude.omp.json ]'
 check "claude: cbox-hook output decodes to the event" claude 'echo "{\"hook_event_name\":\"Stop\"}" | TERM_PROGRAM=iTerm.app cbox-hook | jq -r .terminalSequence | sed "s/.*;cbox-hook;//; s/\x07\$//" | base64 -d | jq -e ".hook_event_name == \"Stop\"" >/dev/null'
 check "claude: cbox-hook prints nothing outside iTerm2" claude '[ -z "$(echo "{\"hook_event_name\":\"Stop\"}" | TERM_PROGRAM=xterm cbox-hook)" ]'
+
+check "claude-rust: still has claude and its config" claude-rust "claude --version | grep -F '$claude_pin' && jq -e . ~/.claude.json ~/.claude/settings.json >/dev/null"
+check "claude-rust: toolchain matches the pin" claude-rust "rustc --version | grep -F '$rust_pin' && cargo --version && cargo clippy --version && rustfmt --version && protoc --version && gcc --version"
+check "claude-rust: builds and runs a program (cc is Claude Code, so linking needs CC=gcc)" claude-rust 'cd "$(mktemp -d)" && cargo new --quiet t && cd t && cargo run --quiet | grep -q Hello'
 
 check "codex: sandbox-agent starts codex (version matches the pin)" codex "sandbox-agent --version | grep -F '$codex_pin'"
 check "codex: version matches the pin" codex "codex --version | grep -F '$codex_pin'"

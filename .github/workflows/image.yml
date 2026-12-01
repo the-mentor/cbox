@@ -24,9 +24,13 @@ on:
         type: string
         required: true
       base-image:
-        description: BASE_IMAGE build arg; empty leaves the Dockerfile's default
+        description: Image to build on, passed as the base-arg build arg; empty leaves the Dockerfile's default
         type: string
         default: ''
+      base-arg:
+        description: Name of the build arg that base-image sets
+        type: string
+        default: BASE_IMAGE
       tags:
         description: Validated tags, newline-separated
         type: string
@@ -98,7 +102,7 @@ jobs:
           target: ${{ inputs.target }}
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: ${{ inputs.base-image && format('BASE_IMAGE={0}', inputs.base-image) || '' }}
+          build-args: ${{ inputs.base-image && format('{0}={1}', inputs.base-arg, inputs.base-image) || '' }}
           pull: ${{ inputs.base-image != '' }}
           no-cache: ${{ inputs.no-cache }}
           cache-from: type=gha,scope=${{ env.KEY }}-${{ matrix.arch }}

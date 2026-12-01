@@ -13,6 +13,8 @@ unchanged. Design and open questions: `docs/design/agent-images.md`.
     `sandbox-user` user. No agent.
   - `claude`: `base` + Claude Code, its wrapper and the `cc` link, and default
     user-scope settings from `claude/`.
+  - `claude-rust`: `claude` + a Rust toolchain, `protoc` and a C toolchain, to develop cbox itself
+    in a box (replaces `base-rust/`).
   - `codex`: `base` + the Codex CLI, with its user config from `codex/`.
   - `opencode`: `base` + opencode, with its global config from `opencode/`.
 - `docker-bake.hcl`: builds `base` and each agent as `cbox-agent-<name>:dev`.
