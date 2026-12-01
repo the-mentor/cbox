@@ -3,8 +3,7 @@
 Draft of an agent-free base image plus one thin image per coding agent. CI builds and
 publishes these as `ghcr.io/the-mentor/cbox-agent-<name>`. `custom/` builds on
 `cbox-agent-claude`, and `cbox up` / `cbox exec` run this directory's `sandbox-agent` by
-default; `cbox up` still boots `cbox-custom` by default, and `base/` and `base-rust/` are
-unchanged. Design and open questions: `docs/design/agent-images.md`.
+default; `cbox up` still boots `cbox-custom` by default, and `base/` is unchanged. Design and open questions: `docs/design/agent-images.md`.
 
 ## Layout
 
@@ -14,7 +13,7 @@ unchanged. Design and open questions: `docs/design/agent-images.md`.
   - `claude`: `base` + Claude Code, its wrapper and the `cc` link, and default
     user-scope settings from `claude/`.
   - `claude-rust`: `claude` + a Rust toolchain, `protoc` and a C toolchain, to develop cbox itself
-    in a box (replaces `base-rust/`).
+    in a box.
   - `codex`: `base` + the Codex CLI, with its user config from `codex/`.
   - `opencode`: `base` + opencode, with its global config from `opencode/`.
 - `docker-bake.hcl`: builds `base` and each agent as `cbox-agent-<name>:dev`.

@@ -3,7 +3,7 @@
 Status: **draft, not accepted.** The files are in `images/`. CI builds, smoke-tests and
 publishes them (see "CI and publishing"). Already switched over in the same PR: `custom/`,
 `just build` and `just build-local` build on `cbox-agent-claude`. `cbox up` / `cbox exec` run
-the image's `sandbox-agent` by default (#173), or `claude` in an image without it. Still on the old layers: `base/` and `base-rust/` (superseded by `claude-rust`, built by
+the image's `sandbox-agent` by default (#173), or `claude` in an image without it. Still on the old layers: `base/` (built by
 `just build-base` and `base-image.yml`), and the default box image, which stays `cbox-custom`.
 `docs/design/images.md`, `docs/design/general.md` and `AGENTS.md` are updated where they name
 the default base, but still describe `cbox-base` as the Claude-bundled base.
@@ -35,7 +35,7 @@ base            OS, shell, git, runtimes, the non-root user, common tooling. NO 
 
 ## Non-goals (in this PR)
 
-- Removing `base/` and `base-rust/` (see the migration plan).
+- Removing `base/` (see the migration plan).
 - Changing the default box image: `cbox up` still boots `cbox-custom`, now built on
   `cbox-agent-claude`.
 - A customize image in the repo. The README shows only a minimal example.
@@ -253,7 +253,7 @@ runners, the merge step that refuses a tag missing an architecture).
      `just build-local` now builds the claude image locally.
   4. Port `base-rust/` onto the new layers. *Done in this PR:* the `claude-rust` stage adds the
      same Rust toolchain on top of `cbox-agent-claude` and is published as
-     `cbox-agent-claude-rust`. `base-rust/` stays until step 5.
+     `cbox-agent-claude-rust`; `base-rust/` and its CI job are deleted.
   5. Remove `base/`, and update `docs/design/images.md` and `docs/design/general.md` to
      describe the new layers instead of `cbox-base`. *Open.*
 - **File duplication.** `images/base/bashrc.d/boxlite.sh`, and `images/claude/claude-wrapper.sh`

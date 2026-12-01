@@ -106,7 +106,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
 
-  # Publishes cbox-base and cbox-base-rust as :<release tag> and moves
+  # Publishes cbox-base as :<release tag> and moves
   # :latest. Built from the released commit (not main's tip, which may have
   # moved on) with the cache skipped, so the images carry today's upstream
   # packages.

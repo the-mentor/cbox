@@ -40,8 +40,8 @@ MCP tools to the box.
 - **🔌 MCP built in:** a user-scoped `agentgateway` MCP server (GitHub tools) is baked into the
   image and works in any mounted project.
 - **⚡ Prebuilt everything:** release binaries for `cbox`, and the `cbox-agent-*` images
-  (`claude`, `codex`, `opencode`) republished by CI on every release and weekly, plus the older
-  `cbox-base` and its Rust variant.
+  (`claude`, `claude-rust`, `codex`, `opencode`) republished by CI on every release and weekly, plus
+  the older `cbox-base`.
 - **🖥️ iTerm2 aware:** Claude Code's status hooks are forwarded out of the box to iTerm2's tab
   status on the host.
 
@@ -356,16 +356,14 @@ proxy swaps the box's `GH_TOKEN` placeholder for the real value only on GitHub-b
   `ghcr.io/the-mentor/cbox-agent-claude` on every release and weekly, so you normally never
   build it yourself. `custom/` layers `cbox-custom` on top and installs awscli and the plugins
   listed in `custom/Dockerfile`. The same `images/` build also makes `cbox-agent-codex` and
-  `cbox-agent-opencode`. The older `cbox-base` (`base/`) is still published and is what
-  `base-rust/` builds on. Nothing is baked into `/workspace`, so mounting a host directory
+  `cbox-agent-opencode`. The older `cbox-base` (`base/`) is still published. Nothing is baked into `/workspace`, so mounting a host directory
   there clobbers no config. See `docs/design/agent-images.md` and `docs/design/images.md`.
 - **Rust variant.** The `claude-rust` stage of `images/Dockerfile` builds `cbox-agent-claude-rust`:
   `cbox-agent-claude` plus Rust (pinned to ci.yml's version, with `rustfmt`/`clippy`), `protoc` and a
   C toolchain, which is everything needed to develop cbox itself in a box, with the Claude defaults
   kept. Published alongside `cbox-agent-claude` with the same tags; use it with
-  `CBOX_BASE_IMAGE=ghcr.io/the-mentor/cbox-agent-claude-rust:latest just build`. The older
-  `base-rust/` (`cbox-base-rust`) is still published but has none of those defaults, and goes away
-  with `base/`.
+  `CBOX_BASE_IMAGE=ghcr.io/the-mentor/cbox-agent-claude-rust:latest just build`. This replaces the
+  old `cbox-base-rust`, which is no longer built.
 - **The `justfile` is the front door.** Docker-side recipes (images, the local registry, the
   gateway) run directly, and `up`/`exec`/`down`/`list` forward to `cbox`, a small Rust binary
   in `cbox/` that embeds BoxLite as a library.
@@ -540,7 +538,7 @@ See `docs/design/agentgateway.md` for the full credential and port model.
 | Doc | Covers |
 |---|---|
 | [`docs/design/general.md`](docs/design/general.md) | the two-layer image, registry handoff, ECR, multiple boxes |
-| [`docs/design/images.md`](docs/design/images.md) | how `cbox-base` / `cbox-base-rust` are built, tagged and published |
+| [`docs/design/images.md`](docs/design/images.md) | how `cbox-base` is built, tagged and published |
 | [`docs/design/agent-images.md`](docs/design/agent-images.md) | the agent images (`cbox-agent-*`): layers, defaults, overriding them, CI and publishing |
 | [`docs/design/cbox.md`](docs/design/cbox.md) | the `cbox` binary: env passthrough, secrets, egress |
 | [`docs/design/secrets.md`](docs/design/secrets.md) | stored secrets: `cbox secret`, the OS stores, what is kept where |

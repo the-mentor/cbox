@@ -125,7 +125,7 @@ COPY --chown=sandbox-user:sandbox-user claude/mojada-claude.omp.json /home/sandb
 
 # ---------------------------------------------------------------------------
 # claude-rust: claude + what building cbox itself needs, a Rust toolchain and protoc
-# (boxlite's build.rs requires protoc >= 3.12). Replaces base-rust/; build custom/ on it
+# (boxlite's build.rs requires protoc >= 3.12). Build custom/ on it
 # with CBOX_BASE_IMAGE=ghcr.io/the-mentor/cbox-agent-claude-rust:latest just build.
 # CI builds it FROM the claude image it just pushed (CLAUDE_IMAGE), so it is exactly
 # cbox-agent-claude plus Rust.
@@ -144,8 +144,8 @@ ENV CC=gcc \
 
 # Installed as sandbox-user into its own ~/.rustup and ~/.cargo (rustup's defaults), so
 # cargo and rustup never need sudo. apt's rustup puts the cargo/rustc proxies in /usr/bin;
-# ~/.cargo/bin is for `cargo install`. Same pinned version as ci.yml's RUST_VERSION and
-# base-rust/Dockerfile's (same depName, so Renovate bumps all in one PR).
+# ~/.cargo/bin is for `cargo install`. Same pinned version as ci.yml's RUST_VERSION (same
+# depName, so Renovate bumps both in one PR).
 USER sandbox-user
 ENV PATH=/home/sandbox-user/.cargo/bin:$PATH
 # renovate: datasource=github-releases depName=rust-lang/rust
