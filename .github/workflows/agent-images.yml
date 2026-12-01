@@ -44,7 +44,9 @@ permissions:
 jobs:
   # Normalizes the three triggers into one set of values; same rules as
   # base-image.yml (scheduled and manual runs are the weekly refresh, always
-  # built from the default branch with the cache skipped).
+  # built from the default branch with the cache skipped). The branch is resolved to a
+  # commit once here, so every job of a run builds the commit the smoke job tested even
+  # if the branch moves meanwhile.
   prep:
     runs-on: ubuntu-26.04
     outputs:
@@ -61,13 +63,16 @@ jobs:
           IN_NO_CACHE: ${{ inputs.no-cache }}
           IN_REF: ${{ inputs.ref }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -f  # tags are data: no globbing when splitting them below
           if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ]; then
             raw="${IN_TAGS:-$(date -u +%F),latest}"
             push=true
             no_cache=true
-            ref="$DEFAULT_BRANCH"
+            ref=$(gh api "repos/$GH_REPO/commits/$DEFAULT_BRANCH" --jq .sha)
+            [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::could not resolve $DEFAULT_BRANCH to a commit (got '$ref')"; exit 1; }
           else
             raw="$IN_TAGS"
             push="$IN_PUSH"
