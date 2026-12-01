@@ -30,7 +30,11 @@ RUN echo '[ -f /etc/bashrc.d/boxlite.sh ] && . /etc/bashrc.d/boxlite.sh' >> /etc
 # What `cbox up` runs by default: starts whichever agent the image has (see the design doc).
 COPY --chmod=0755 base/sandbox-agent /usr/local/bin/sandbox-agent
 
+# The apt key is checked against a pinned sha256, so a swapped key fails the build. If GitHub
+# rotates it the build fails here: re-download the key, check it, and update the hash.
+ARG GH_KEYRING_SHA256=6084d5d7bd8e288441e0e94fc6275570895da18e6751f70f057485dc2d1a811b
 RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+    && echo "$GH_KEYRING_SHA256  /etc/apt/keyrings/githubcli-archive-keyring.gpg" | sha256sum -c - \
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list \
     && apt update \
     && apt install -y --no-install-recommends gh \
@@ -38,16 +42,33 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o 
 
 # Shared themes path: root's cache is unreadable by sandbox-user.
 ENV POSH_THEMES_PATH=/usr/local/share/oh-my-posh/themes
-# Downloaded to a file first: `curl | bash` hides a failed download (no pipefail in RUN).
-# -v pins the binary (the tag keeps its leading v). The script always fetches the themes
-# from `latest`, whatever -v says; only an interactive `oh-my-posh init` uses them, the
-# Claude status line uses its own theme file.
+# The binary and the themes come from the pinned GitHub release, each checked against a
+# sha256, not from the ohmyposh.dev install script (unpinned code run as root, and it
+# fetches the themes from `latest`). Only an interactive `oh-my-posh init` uses the themes;
+# the Claude status line uses its own theme file. A version bump must update the three
+# hashes: the binaries' are in the release's checksums.txt, themes.zip's is not (hash it).
 # renovate: datasource=github-releases depName=JanDeDobbeleer/oh-my-posh
 ARG OH_MY_POSH_VERSION=v33.2.0
-RUN curl -fsSL https://ohmyposh.dev/install.sh -o /tmp/omp-install.sh \
-    && bash /tmp/omp-install.sh -v "$OH_MY_POSH_VERSION" -d /usr/local/bin -t "$POSH_THEMES_PATH" \
-    && rm -f /tmp/omp-install.sh \
-    && rm -rf /root/.cache/oh-my-posh
+ARG OMP_SHA256_AMD64=85c3ae3f5cb74db0b1df55b3797b8a19f4cc64bc2da961a3e0e649bb4035d89f
+ARG OMP_SHA256_ARM64=6c59a56bf8fc451febdf32568487aa49e1dbc85264ce5b4592ad762451e0b4cd
+ARG OMP_THEMES_SHA256=c6ebd84e5b74eca8fb27aabb03d768922589b81bcf1a8d87a84f3a74cbbd498e
+RUN set -eu; \
+    arch=$(dpkg --print-architecture); \
+    url=https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/$OH_MY_POSH_VERSION; \
+    case "$arch" in \
+        amd64) sum=$OMP_SHA256_AMD64 ;; \
+        arm64) sum=$OMP_SHA256_ARM64 ;; \
+        *) echo "oh-my-posh: unsupported architecture $arch" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "$url/posh-linux-$arch" -o /usr/local/bin/oh-my-posh; \
+    echo "$sum  /usr/local/bin/oh-my-posh" | sha256sum -c -; \
+    chmod 0755 /usr/local/bin/oh-my-posh; \
+    curl -fsSL "$url/themes.zip" -o /tmp/themes.zip; \
+    echo "$OMP_THEMES_SHA256  /tmp/themes.zip" | sha256sum -c -; \
+    mkdir -p "$POSH_THEMES_PATH"; \
+    unzip -q /tmp/themes.zip -d "$POSH_THEMES_PATH"; \
+    chmod -R a+rX "$POSH_THEMES_PATH"; \
+    rm -f /tmp/themes.zip
 
 # renovate: datasource=pypi depName=uv
 ARG UV_VERSION=0.13.9

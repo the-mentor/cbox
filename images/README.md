@@ -35,10 +35,10 @@ settings so you only state what changes (an array you set, such as `hooks.Stop` 
 ```dockerfile
 ARG BASE_IMAGE=cbox-agent-claude:dev
 FROM ${BASE_IMAGE}
-COPY overrides.json /tmp/overrides.json
-RUN f=$HOME/.claude/settings.json \
+RUN --mount=type=bind,source=overrides.json,target=/tmp/overrides.json \
+    f=$HOME/.claude/settings.json \
     && jq -s '.[0] * .[1]' "$f" /tmp/overrides.json > /tmp/merged.json \
-    && mv /tmp/merged.json "$f" && rm /tmp/overrides.json
+    && mv /tmp/merged.json "$f"
 ```
 
 ## Boot a box from one

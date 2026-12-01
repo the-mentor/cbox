@@ -1,4 +1,5 @@
 #!/bin/sh
+# Keep in sync with images/claude/claude-wrapper.sh: the same file, copied because the two images build from different contexts.
 # Pre-approve ANTHROPIC_API_KEY in ~/.claude.json so the "Detected a custom
 # API key" interactive prompt is skipped on every fresh boot of the ephemeral box.
 # A failure must not stop claude from starting, but it is reported: otherwise the
