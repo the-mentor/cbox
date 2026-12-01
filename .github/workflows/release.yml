@@ -123,7 +123,7 @@ jobs:
         latest
       push: true
       no-cache: true
-      ref: ${{ github.event.workflow_run.head_sha }}
+      ref: ${{ needs.release-please.outputs.tag_name }}
 
   # Publishes the agent images (images/) as :<release tag> and moves :latest,
   # the same way base-image does: built from the released commit, cache skipped.
@@ -140,4 +140,4 @@ jobs:
         latest
       push: true
       no-cache: true
-      ref: ${{ github.event.workflow_run.head_sha }}
+      ref: ${{ needs.release-please.outputs.tag_name }}
