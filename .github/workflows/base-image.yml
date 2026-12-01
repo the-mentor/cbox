@@ -1,6 +1,6 @@
 name: base-image
 
-# Builds base/ and base-rust/ (layered on it) as multi-arch images via
+# Builds base/ as a multi-arch image via
 # image.yml. ci.yml calls it for PRs, release.yml after a release; the weekly
 # schedule refreshes :latest between releases, because base/ installs the
 # newest Claude Code/gh/apt packages at build time and nothing else would
@@ -106,21 +106,6 @@ jobs:
     with:
       context: base
       image: ghcr.io/the-mentor/cbox-base
-      tags: ${{ needs.prep.outputs.tags }}
-      push: ${{ needs.prep.outputs.push == 'true' }}
-      no-cache: ${{ needs.prep.outputs.no-cache == 'true' }}
-      ref: ${{ needs.prep.outputs.ref }}
-
-  # Layered on the base this run just pushed, so both get the same tags
-  # (cbox-base's move first); when nothing was pushed (fork/Dependabot PRs)
-  # it checks against :latest.
-  rust:
-    needs: [prep, base]
-    uses: ./.github/workflows/image.yml
-    with:
-      context: base-rust
-      image: ghcr.io/the-mentor/cbox-base-rust
-      base-image: ${{ needs.base.outputs.image || 'ghcr.io/the-mentor/cbox-base:latest' }}
       tags: ${{ needs.prep.outputs.tags }}
       push: ${{ needs.prep.outputs.push == 'true' }}
       no-cache: ${{ needs.prep.outputs.no-cache == 'true' }}

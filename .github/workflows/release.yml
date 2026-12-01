@@ -106,7 +106,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
 
-  # Publishes cbox-base and cbox-base-rust as :<release tag> and moves
+  # Publishes cbox-base as :<release tag> and moves
   # :latest. Built from the released commit (not main's tip, which may have
   # moved on) with the cache skipped, so the images carry today's upstream
   # packages.
@@ -123,4 +123,21 @@ jobs:
         latest
       push: true
       no-cache: true
-      ref: ${{ github.event.workflow_run.head_sha }}
+      ref: ${{ needs.release-please.outputs.tag_name }}
+
+  # Publishes the agent images (images/) as :<release tag> and moves :latest,
+  # the same way base-image does: built from the released commit, cache skipped.
+  agent-images:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/agent-images.yml
+    with:
+      tags: |
+        ${{ needs.release-please.outputs.tag_name }}
+        latest
+      push: true
+      no-cache: true
+      ref: ${{ needs.release-please.outputs.tag_name }}
