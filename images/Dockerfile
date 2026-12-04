@@ -74,7 +74,7 @@ RUN set -eu; \
     rm -f /tmp/themes.zip
 
 # renovate: datasource=pypi depName=uv
-ARG UV_VERSION=0.13.9
+ARG UV_VERSION=0.13.13
 RUN pip install --no-cache-dir --break-system-packages "uv==${UV_VERSION}"
 
 # uv tool venv keeps pre-commit's deps away from Debian's; shared dirs for sandbox-user.
