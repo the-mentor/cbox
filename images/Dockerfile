@@ -101,7 +101,7 @@ FROM ${BASE_IMAGE} AS claude
 USER root
 # https://code.claude.com/docs/en/setup#install-with-npm
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
-ARG CLAUDE_CODE_VERSION=2.1.333
+ARG CLAUDE_CODE_VERSION=2.1.337
 RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
     && npm cache clean --force \
     && rm -rf /tmp/node-compile-cache
@@ -160,7 +160,7 @@ FROM ${BASE_IMAGE} AS codex
 USER root
 # https://github.com/openai/codex#quickstart (npm install -g @openai/codex)
 # renovate: datasource=npm depName=@openai/codex
-ARG CODEX_VERSION=0.172.0
+ARG CODEX_VERSION=0.174.0
 RUN npm install -g "@openai/codex@${CODEX_VERSION}" \
     && npm cache clean --force \
     && rm -rf /tmp/node-compile-cache
@@ -175,7 +175,7 @@ FROM ${BASE_IMAGE} AS opencode
 USER root
 # https://opencode.ai/docs/ (npm install -g @opencode/cli)
 # renovate: datasource=npm depName=@opencode/cli
-ARG OPENCODE_VERSION=2.4.3
+ARG OPENCODE_VERSION=2.4.5
 RUN npm install -g "@opencode/cli@${OPENCODE_VERSION}" \
     && npm cache clean --force \
     && rm -rf /tmp/node-compile-cache

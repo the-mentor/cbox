@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.32](https://github.com/the-mentor/cbox/compare/v0.1.31...v0.1.32) (2026-12-01)
+
+
+### Features
+
+* agent-free base image and per-agent images, built and published by CI ([#160](https://github.com/the-mentor/cbox/issues/160)) ([c8a770c](https://github.com/the-mentor/cbox/commit/c8a770c9c4a1b86c0126c6f91a35184d6bedfcd7))
+
 ## [0.1.31](https://github.com/the-mentor/cbox/compare/v0.1.30...v0.1.31) (2026-11-22)
 
 
