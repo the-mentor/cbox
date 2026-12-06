@@ -160,7 +160,7 @@ FROM ${BASE_IMAGE} AS codex
 USER root
 # https://github.com/openai/codex#quickstart (npm install -g @openai/codex)
 # renovate: datasource=npm depName=@openai/codex
-ARG CODEX_VERSION=0.172.0
+ARG CODEX_VERSION=0.174.0
 RUN npm install -g "@openai/codex@${CODEX_VERSION}" \
     && npm cache clean --force \
     && rm -rf /tmp/node-compile-cache
