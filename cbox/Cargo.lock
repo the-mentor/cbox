@@ -307,9 +307,9 @@ dependencies = [
 
 [[package]]
 name = "boxlite"
-version = "0.11.0"
+version = "0.16.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0ce36a3ba65cc81bd83c31c2f1397d5e42735248754b3347c722f5d5c54a1f8a"
+checksum = "4c02e90f5014f4c3b74d0e16254916eabc86fedc3d5a038562502280e3ff18f6"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -331,6 +331,7 @@ dependencies = [
  "fuse-backend-rs",
  "futures",
  "hex",
+ "http",
  "http-body-util",
  "hyper",
  "hyper-util",
@@ -349,7 +350,6 @@ dependencies = [
  "rand 0.9.5",
  "rayon",
  "rcgen",
- "reflink-copy",
  "regex",
  "rusqlite",
  "rustls-native-certs",
@@ -383,11 +383,12 @@ dependencies = [
 
 [[package]]
 name = "boxlite-shared"
-version = "0.11.0"
+version = "0.16.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0c5ce9532367f4d917c83b6e609557d6b95ade29b1e80ff2091b243793236564"
+checksum = "dbcd50d65618c27a2228e300c6a6cd3820a117a35b15cfd629b0d712c5e66178"
 dependencies = [
  "futures",
+ "nix 0.29.0",
  "prost",
  "serde",
  "serde_json",
@@ -401,9 +402,9 @@ dependencies = [
 
 [[package]]
 name = "bubblewrap-sys"
-version = "0.11.0"
+version = "0.16.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5839581d996951646e745a0a6ccadd74ea98b23db0ed1d48e2941e41c27983a0"
+checksum = "f4f0fd950564106c28252953c8c9e9b03b062af20cd587885e149181b491b41b"
 dependencies = [
  "num_cpus",
 ]
@@ -917,9 +918,9 @@ dependencies = [
 
 [[package]]
 name = "e2fsprogs-sys"
-version = "0.11.0"
+version = "0.16.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "078b4870bb3a137fbf309b589e6263ad3c190f705111c5e758dc07c368323346"
+checksum = "64c232a3bdc73386f8177ded0fb93fcd91adbc647fa582a5a353e8e173d45bd4"
 dependencies = [
  "num_cpus",
 ]
@@ -982,7 +983,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1765,9 +1766,9 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
 name = "libkrun-sys"
-version = "0.11.0"
+version = "0.16.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "afc9a79868f4a3ba112f340671230b13e33d39e65db557e978671f6419982e8d"
+checksum = "ea6b1dbc47aa3c86e5b3eaa9f4db8cd62fc330cf588555d6fcc054e473ed42d9"
 dependencies = [
  "libc",
  "num_cpus",
@@ -1968,6 +1969,18 @@ dependencies = [
  "libc",
  "memoffset 0.7.1",
  "pin-utils",
+]
+
+[[package]]
+name = "nix"
+version = "0.29.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "71e2746dc3a24dd78b3cfcb7be93368c6de9963d30f43a6a73998a9cf4b17b46"
+dependencies = [
+ "bitflags 2.13.2",
+ "cfg-if",
+ "cfg_aliases",
+ "libc",
 ]
 
 [[package]]
@@ -2369,7 +2382,7 @@ dependencies = [
  "quinn-udp",
  "rustc-hash",
  "rustls",
- "socket2 0.5.10",
+ "socket2 0.6.5",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -2407,9 +2420,9 @@ dependencies = [
  "cfg_aliases",
  "libc",
  "once_cell",
- "socket2 0.5.10",
+ "socket2 0.6.5",
  "tracing",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2582,18 +2595,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "reflink-copy"
-version = "0.1.33"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "20d23b61573e4e96a48e3196327eedc4d50e30ba1ea1eae3f08187b44542e642"
-dependencies = [
- "cfg-if",
- "libc",
- "rustix",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "regex"
 version = "1.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2748,7 +2749,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3208,7 +3209,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3955,7 +3956,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
