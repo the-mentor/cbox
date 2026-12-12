@@ -51,7 +51,7 @@ ENV POSH_THEMES_PATH=/usr/local/share/oh-my-posh/themes
 # the Claude status line uses its own theme file. A version bump must update the three
 # hashes: the binaries' are in the release's checksums.txt, themes.zip's is not (hash it).
 # renovate: datasource=github-releases depName=JanDeDobbeleer/oh-my-posh
-ARG OH_MY_POSH_VERSION=v33.2.0
+ARG OH_MY_POSH_VERSION=v33.4.2
 ARG OMP_SHA256_AMD64=85c3ae3f5cb74db0b1df55b3797b8a19f4cc64bc2da961a3e0e649bb4035d89f
 ARG OMP_SHA256_ARM64=6c59a56bf8fc451febdf32568487aa49e1dbc85264ce5b4592ad762451e0b4cd
 ARG OMP_THEMES_SHA256=c6ebd84e5b74eca8fb27aabb03d768922589b81bcf1a8d87a84f3a74cbbd498e
