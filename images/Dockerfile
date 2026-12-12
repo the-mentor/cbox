@@ -101,7 +101,7 @@ FROM ${BASE_IMAGE} AS claude
 USER root
 # https://code.claude.com/docs/en/setup#install-with-npm
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
-ARG CLAUDE_CODE_VERSION=2.1.337
+ARG CLAUDE_CODE_VERSION=2.1.346
 RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
     && npm cache clean --force \
     && rm -rf /tmp/node-compile-cache
