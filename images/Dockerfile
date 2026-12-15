@@ -175,7 +175,7 @@ FROM ${BASE_IMAGE} AS opencode
 USER root
 # https://opencode.ai/docs/ (npm install -g @opencode/cli)
 # renovate: datasource=npm depName=@opencode/cli
-ARG OPENCODE_VERSION=2.4.5
+ARG OPENCODE_VERSION=2.5.1
 RUN npm install -g "@opencode/cli@${OPENCODE_VERSION}" \
     && npm cache clean --force \
     && rm -rf /tmp/node-compile-cache
