@@ -7,7 +7,7 @@ who did what or when, only what the config is and why it has to be that way.
 
 ## Shape
 
-agentgateway (`cr.agentgateway.dev/agentgateway`, pinned at `v1.7.0`) runs as a long-lived
+agentgateway (`cr.agentgateway.dev/agentgateway`, pinned at `v1.8.1`) runs as a long-lived
 Docker Compose service on the host, alongside two sibling containers:
 
 - **`mcp-gateway`** (port 15003) — serves `/mcp` and `/sse`, multiplexing MCP tool targets.
@@ -273,7 +273,7 @@ each image bump; bump the image instead.
 These were non-obvious enough, and costly enough to re-derive, that they're worth stating
 plainly. All checked against the schema pinned to the `v1.4.1` image tag
 (`https://raw.githubusercontent.com/agentgateway/agentgateway/v1.4.1/schema/config.json`),
-and re-checked on the bumps to `v1.5.0`, `v1.6.0`, and `v1.7.0` (none of the properties this config uses were removed):
+and re-checked on the bumps to `v1.5.0`, `v1.6.0`, `v1.7.0`, and `v1.8.1` (none of the properties this config uses were removed):
 
 - `AnthropicProvider` accepts only `model` (`additionalProperties: false`) — there is no
   `baseUrl` on the provider itself, which is why the upstream override for `/api` lives on
