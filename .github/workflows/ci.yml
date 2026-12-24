@@ -15,7 +15,7 @@ env:
   # the cache key tracks it. Renovate bumps it together with
   # images/Dockerfile's copy (same depName, so one PR).
   # renovate: datasource=github-releases depName=rust-lang/rust
-  RUST_VERSION: 1.100.1
+  RUST_VERSION: 1.101.0
 
 jobs:
   # Decides whether the Rust build/test needs to run at all.
